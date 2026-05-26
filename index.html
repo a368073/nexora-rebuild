@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexora – Plataforma Académica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap">
+
+</head>
+<link rel="stylesheet" href="css/styles.css">
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div style="text-align:center;margin-bottom:32px">
+      <div style="display:inline-flex;align-items:center;gap:12px;margin-bottom:8px">
+        <div style="width:48px;height:48px;background:linear-gradient(135deg,#3b82f6,#1d4ed8);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;font-weight:700;box-shadow:0 8px 24px rgba(59,130,246,.4)">✓</div>
+        <span style="font-size:32px;font-weight:800;letter-spacing:-1px">Nexora</span>
+      </div>
+      <p style="color:var(--muted);font-size:14px">Tu plataforma académica inteligente</p>
+    </div>
+    <div class="tab-bar">
+      <button class="tab active" onclick="setLoginTab('login')">Iniciar Sesión</button>
+      <button class="tab" onclick="setLoginTab('register')">Crear Cuenta</button>
+    </div>
+    <div id="reg-name-row" style="display:none" class="form-row">
+      <label class="form-label">Nombre Completo</label>
+      <input id="reg-name" placeholder="Ej: Héctor Rodriguez">
+    </div>
+    <div class="form-row">
+      <label class="form-label">Correo Electrónico</label>
+      <input id="login-email" type="email" value="demo@nexora.app" placeholder="demo@nexora.app">
+    </div>
+    <div class="form-row">
+      <label class="form-label">Contraseña</label>
+      <input id="login-pass" type="password" value="nexora123" placeholder="nexora123">
+    </div>
+    <div id="login-err" style="display:none;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);border-radius:10px;padding:10px 14px;color:var(--red);font-size:13px;margin-bottom:16px"></div>
+    <button class="btn btn-primary" style="width:100%;padding:14px 0;font-size:15px" onclick="doLogin()">
+      Entrar →
+    </button>
+    <div style="margin-top:20px;padding:14px;background:rgba(59,130,246,.06);border-radius:12px;border:1px solid rgba(59,130,246,.15);text-align:center">
+      <span style="font-size:12px;color:var(--muted)"><span style="color:var(--blue);font-weight:600">Demo:</span> demo@nexora.app / nexora123</span>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div style="padding:20px 20px 16px;border-bottom:1px solid var(--border)">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+        <div style="width:36px;height:36px;background:linear-gradient(135deg,#3b82f6,#1d4ed8);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;font-weight:700;box-shadow:0 4px 16px rgba(59,130,246,.35)">✓</div>
+        <span style="font-size:20px;font-weight:800;letter-spacing:-.5px">Nexora</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div id="user-avatar" style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0">HR</div>
+        <div style="overflow:hidden">
+          <p id="user-name" style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Héctor Rodriguez</p>
+          <p id="user-email" style="font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">demo@nexora.app</p>
+        </div>
+      </div>
+    </div>
+    <nav style="flex:1;padding:12px;overflow:auto">
+      <p style="font-size:10px;color:var(--dim);font-weight:700;letter-spacing:1.5px;padding:8px 8px;margin-bottom:4px">MENÚ</p>
+      <button class="nav-item active" onclick="goTo('dashboard')" data-page="dashboard">
+        <span class="nav-icon">⊞</span><span>Dashboard</span>
+      </button>
+      <button class="nav-item" onclick="goTo('agenda')" data-page="agenda">
+        <span class="nav-icon">📅</span><span>Agenda</span>
+      </button>
+      <button class="nav-item" onclick="goTo('pomodoro')" data-page="pomodoro">
+        <span class="nav-icon">⏱</span><span>Pomodoro</span>
+      </button>
+      <button class="nav-item" onclick="goTo('calculadora')" data-page="calculadora">
+        <span class="nav-icon">🎓</span><span>Calculadora</span>
+      </button>
+      <button class="nav-item" onclick="goTo('notificaciones')" data-page="notificaciones" style="position:relative">
+        <span class="nav-icon">🔔</span><span>Alertas</span>
+        <span id="notif-badge" style="background:var(--red);color:#fff;border-radius:99px;font-size:10px;font-weight:700;padding:1px 6px;margin-left:auto"></span>
+      </button>
+    </nav>
+    <div style="padding:12px;border-top:1px solid var(--border)">
+      <button onclick="doLogout()" style="width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:none;background:transparent;color:var(--dim);cursor:pointer;font-size:13px;font-family:'Sora',sans-serif">
+        <span>⬡</span> <span>Cerrar sesión</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main-content">
+
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="page active">
+      <div style="max-width:1080px;margin:0 auto">
+        <div style="margin-bottom:28px">
+          <h1 id="dash-greeting" style="font-size:26px;font-weight:800;margin-bottom:4px">Buenas tardes, Héctor 👋</h1>
+          <p style="color:var(--muted);font-size:14px">Lunes 25 de Mayo, 2026 · Tu resumen del día</p>
+        </div>
+        <div class="grid-4" style="margin-bottom:24px" id="dash-stats"></div>
+        <div class="grid-2" style="margin-bottom:20px">
+          <div class="card" id="dash-today"></div>
+          <div class="card" id="dash-upcoming"></div>
+        </div>
+        <div class="card" style="padding:20px">
+          <h3 style="font-weight:700;font-size:16px;margin-bottom:14px">Acciones rápidas</h3>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-ghost" onclick="goTo('pomodoro')">⏱ Iniciar Pomodoro</button>
+            <button class="btn btn-ghost" onclick="openNewEvent()">📅 Nuevo evento</button>
+            <button class="btn btn-ghost" onclick="goTo('calculadora')">🎓 Calcular notas</button>
+            <button class="btn btn-ghost" onclick="goTo('notificaciones')">🔔 Ver alertas</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AGENDA -->
+    <div id="page-agenda" class="page">
+      <div style="max-width:1080px;margin:0 auto">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+          <div>
+            <h1 style="font-size:26px;font-weight:800;margin-bottom:4px">Agenda</h1>
+            <p style="color:var(--muted);font-size:14px">Gestiona tus eventos académicos y laborales</p>
+          </div>
+          <button class="btn btn-primary" onclick="openNewEvent()">+ Nuevo evento</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 340px;gap:24px">
+          <!-- Calendar -->
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+              <button onclick="prevMonth()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:22px;padding:4px 8px">‹</button>
+              <h2 id="cal-title" style="font-weight:700;font-size:18px"></h2>
+              <button onclick="nextMonth()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:22px;padding:4px 8px">›</button>
+            </div>
+            <div class="cal-grid" style="margin-bottom:8px">
+              <div class="cal-day-hdr">Dom</div><div class="cal-day-hdr">Lun</div>
+              <div class="cal-day-hdr">Mar</div><div class="cal-day-hdr">Mié</div>
+              <div class="cal-day-hdr">Jue</div><div class="cal-day-hdr">Vie</div>
+              <div class="cal-day-hdr">Sáb</div>
+            </div>
+            <div class="cal-grid" id="cal-cells"></div>
+          </div>
+          <!-- Day panel -->
+          <div class="card" style="display:flex;flex-direction:column">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+              <div>
+                <h3 id="day-title" style="font-weight:700;font-size:16px"></h3>
+                <p id="day-count" style="font-size:12px;color:var(--muted)"></p>
+              </div>
+              <button onclick="openNewEvent()" style="width:32px;height:32px;border-radius:50%;background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.3);color:var(--blue-l);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px">+</button>
+            </div>
+            <div id="day-events" style="overflow:auto;flex:1"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- POMODORO -->
+    <div id="page-pomodoro" class="page">
+      <div style="display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap">
+        <div style="flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:20px">
+          <div>
+            <h1 style="font-size:26px;font-weight:800;margin-bottom:4px;text-align:center">Pomodoro</h1>
+            <p style="color:var(--muted);font-size:14px;text-align:center">Técnica de gestión del tiempo</p>
+          </div>
+          <!-- Mode tabs -->
+          <div style="display:flex;gap:6px;background:var(--surface);border-radius:14px;padding:6px">
+            <button id="mode-work" class="btn" style="padding:8px 16px;font-size:13px;background:#3b82f6;color:#fff" onclick="setMode('work')">Trabajo</button>
+            <button id="mode-short" class="btn" style="padding:8px 16px;font-size:13px;background:transparent;color:var(--muted)" onclick="setMode('short')">Descanso Corto</button>
+            <button id="mode-long" class="btn" style="padding:8px 16px;font-size:13px;background:transparent;color:var(--muted)" onclick="setMode('long')">Descanso Largo</button>
+          </div>
+          <!-- SVG Timer -->
+          <div style="position:relative;width:280px;height:280px">
+            <svg id="pom-svg" width="280" height="280" style="transform:rotate(-90deg)">
+              <circle cx="140" cy="140" r="110" fill="none" stroke="#1a2744" stroke-width="12"/>
+              <circle id="pom-arc" cx="140" cy="140" r="110" fill="none" stroke="#3b82f6" stroke-width="12"
+                stroke-dasharray="691.15" stroke-dashoffset="0" stroke-linecap="round"/>
+            </svg>
+            <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
+              <span id="pom-time" class="mono" style="font-size:52px;font-weight:700;color:var(--text);text-shadow:0 0 32px rgba(59,130,246,.4)">25:00</span>
+              <span id="pom-mode-label" style="font-size:13px;color:var(--muted);margin-top:4px">Trabajo</span>
+              <span id="pom-pulse" style="width:8px;height:8px;border-radius:50%;background:#3b82f6;margin-top:8px;display:none" class="pulsing"></span>
+            </div>
+          </div>
+          <!-- Task input -->
+          <input id="pom-task" placeholder="¿En qué estás trabajando?" style="width:280px;text-align:center">
+          <!-- Controls -->
+          <div style="display:flex;gap:12px;align-items:center">
+            <button onclick="pomReset()" style="width:44px;height:44px;border-radius:50%;background:#1a2744;border:none;color:var(--muted);font-size:18px">↺</button>
+            <button id="pom-btn" onclick="pomToggle()" style="width:72px;height:72px;border-radius:50%;background:#3b82f6;border:2px solid #3b82f6;color:#fff;font-size:28px;box-shadow:0 0 32px rgba(59,130,246,.4);transition:all .2s">▶</button>
+            <div style="width:44px;height:44px;border-radius:50%;background:#1a2744;display:flex;align-items:center;justify-content:center">
+              <span id="pom-count" style="font-size:12px;font-weight:700;color:var(--muted)">0🍅</span>
+            </div>
+          </div>
+          <!-- Stats row -->
+          <div style="display:flex;gap:14px">
+            <div class="card" style="text-align:center;padding:12px 16px;min-width:80px">
+              <p id="stat-sessions" class="mono" style="font-size:22px;font-weight:700;color:#3b82f6">0</p>
+              <p style="font-size:11px;color:var(--muted);margin-top:2px">Sesiones</p>
+            </div>
+            <div class="card" style="text-align:center;padding:12px 16px;min-width:80px">
+              <p id="stat-minutes" class="mono" style="font-size:22px;font-weight:700;color:#3b82f6">0</p>
+              <p style="font-size:11px;color:var(--muted);margin-top:2px">Minutos</p>
+            </div>
+            <div class="card" style="text-align:center;padding:12px 16px;min-width:80px">
+              <p id="stat-pomodoros" class="mono" style="font-size:22px;font-weight:700;color:#3b82f6">0</p>
+              <p style="font-size:11px;color:var(--muted);margin-top:2px">Pomodoros</p>
+            </div>
+          </div>
+        </div>
+        <!-- Sessions log -->
+        <div style="flex:1;min-width:280px;display:flex;flex-direction:column;gap:16px">
+          <div class="card">
+            <h3 style="font-weight:700;font-size:17px;margin-bottom:16px">Sesiones completadas</h3>
+            <div id="pom-log">
+              <div style="text-align:center;padding:40px 0;color:var(--dim)">
+                <p style="font-size:28px;margin-bottom:8px">🍅</p>
+                <p style="font-size:14px">Completa tu primer Pomodoro</p>
+                <p style="font-size:12px;margin-top:4px;color:var(--dim)">25 minutos de enfoque total</p>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <h3 style="font-weight:700;font-size:15px;margin-bottom:12px">💡 Técnica Pomodoro</h3>
+            <div style="font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:10px">
+              <div><span style="color:var(--blue);font-weight:600">1. Trabaja 25 min</span><br>Enfócate completamente en una sola tarea</div>
+              <div><span style="color:var(--green);font-weight:600">2. Descansa 5 min</span><br>Pausa activa: camina, respira</div>
+              <div><span style="color:var(--purple);font-weight:600">3. Repite × 4</span><br>Tras 4 rondas → descanso largo (15 min)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CALCULADORA -->
+    <div id="page-calculadora" class="page">
+      <div style="display:flex;gap:24px;min-height:0">
+        <!-- Subject list -->
+        <div style="width:240px;flex-shrink:0">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <h2 style="font-weight:700;font-size:17px">Materias</h2>
+            <button class="btn" style="padding:4px 10px;font-size:13px;background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.3);color:var(--blue-l)" onclick="showAddSubject()">+ Nueva</button>
+          </div>
+          <div id="subject-list"></div>
+          <div id="add-subject-form" style="display:none;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-top:8px">
+            <input id="new-subj-name" placeholder="Nombre de materia" style="margin-bottom:8px">
+            <div style="display:flex;gap:4px">
+              <input id="new-subj-min" type="number" placeholder="Mín aprobatorio" style="width:50%">
+              <button class="btn btn-success" style="flex:1;padding:8px" onclick="addSubject()">✓</button>
+            </div>
+          </div>
+        </div>
+        <!-- Main calc panel -->
+        <div id="calc-panel" style="flex:1;overflow:auto"></div>
+      </div>
+    </div>
+
+    <!-- NOTIFICACIONES -->
+    <div id="page-notificaciones" class="page">
+      <div style="max-width:800px">
+        <div style="margin-bottom:24px">
+          <h1 style="font-size:26px;font-weight:800;margin-bottom:4px">Alertas y Notificaciones</h1>
+          <p id="notif-summary" style="color:var(--muted);font-size:14px"></p>
+        </div>
+        <div id="notif-exams" class="card" style="margin-bottom:20px"></div>
+        <div id="notif-rest" class="card"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- EVENT MODAL -->
+<div id="event-modal" class="modal-overlay" style="display:none" onclick="if(event.target===this)closeEventModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-title">Nuevo evento</h3>
+      <button class="modal-close" onclick="closeEventModal()">✕</button>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Título *</label>
+      <input id="ev-title" placeholder="Nombre del evento">
+    </div>
+    <div class="form-grid-2">
+      <div>
+        <label class="form-label">Tipo</label>
+        <select id="ev-type">
+          <option>Clase</option><option>Examen</option><option>Práctica</option>
+          <option>Trabajo</option><option>Reunión</option><option>Otro</option>
+        </select>
+      </div>
+      <div>
+        <label class="form-label">Hora</label>
+        <input id="ev-time" type="time" value="09:00">
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Fecha *</label>
+      <input id="ev-date" type="date">
+    </div>
+    <div class="form-row">
+      <label class="form-label">Enlace de reunión (opcional)</label>
+      <input id="ev-link" placeholder="https://meet.google.com/...">
+    </div>
+    <div class="form-row">
+      <label class="form-label">Notas</label>
+      <textarea id="ev-notes" rows="3" placeholder="Detalles adicionales..." style="resize:vertical"></textarea>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px">
+      <button id="modal-del-btn" class="btn btn-danger" style="display:none" onclick="deleteCurrentEvent()">Eliminar</button>
+      <button class="btn btn-ghost" onclick="closeEventModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveEvent()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script src="components/cards.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/calendar.js"></script>
+<script src="js/pomodoro.js"></script>
+<script src="js/grades.js"></script>
+<script src="js/notifications.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
